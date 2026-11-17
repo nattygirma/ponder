@@ -35,9 +35,14 @@ describe("editor body font preference", () => {
       expect(readEditorBodyFontPreference().choice).toBe(id);
       expect(resolveEditorBodyFontStack({ choice: id, customFamily: "" })).toContain(FONT_CATALOG[id].family);
     }
-    for (const id of ["system", "wenkai", "wenkai-screen", "zhuque", "source-han-serif", "neo-zhi-song", "source-han-sans", "source-serif", "custom"]) {
+    for (const id of ["system", "source-serif", "custom"]) {
       values.set(EDITOR_BODY_FONT_STORAGE_KEY, id);
       expect(readEditorBodyFontPreference().choice).toBe(id);
+    }
+    // Choices for the removed Chinese fonts fall back to the system face.
+    for (const id of ["wenkai", "wenkai-screen", "zhuque", "source-han-serif", "neo-zhi-song", "source-han-sans"]) {
+      values.set(EDITOR_BODY_FONT_STORAGE_KEY, id);
+      expect(readEditorBodyFontPreference().choice).toBe("system");
     }
   });
 
@@ -51,10 +56,10 @@ describe("editor body font preference", () => {
 
   test("persists a bundled face and a custom family", () => {
     const values = installLocalStorage();
-    writeEditorBodyFontPreference({ choice: "wenkai", customFamily: "霞鹜文楷" });
-    expect(values.get(EDITOR_BODY_FONT_STORAGE_KEY)).toBe("wenkai");
-    expect(values.get(EDITOR_BODY_FONT_CUSTOM_STORAGE_KEY)).toBe("霞鹜文楷");
-    expect(readEditorBodyFontPreference()).toEqual({ choice: "wenkai", customFamily: "霞鹜文楷" });
+    writeEditorBodyFontPreference({ choice: "dmserif", customFamily: "Georgia" });
+    expect(values.get(EDITOR_BODY_FONT_STORAGE_KEY)).toBe("dmserif");
+    expect(values.get(EDITOR_BODY_FONT_CUSTOM_STORAGE_KEY)).toBe("Georgia");
+    expect(readEditorBodyFontPreference()).toEqual({ choice: "dmserif", customFamily: "Georgia" });
   });
 
   test("falls back when local storage is unavailable", () => {
@@ -69,7 +74,7 @@ describe("editor body font preference", () => {
       },
     };
     expect(readEditorBodyFontPreference()).toEqual({ choice: "system", customFamily: "" });
-    expect(() => writeEditorBodyFontPreference({ choice: "source-han-serif", customFamily: "" })).not.toThrow();
+    expect(() => writeEditorBodyFontPreference({ choice: "source-serif", customFamily: "" })).not.toThrow();
   });
 
   test("keeps installed font names and rejects style injection", () => {
@@ -84,16 +89,10 @@ describe("editor body font preference", () => {
 
   test("resolves bundled stacks and appends a system fallback to custom names", () => {
     expect(resolveEditorBodyFontStack({ choice: "system", customFamily: "" })).toBeNull();
-    expect(resolveEditorBodyFontStack({ choice: "wenkai", customFamily: "" })).toContain("Ponder Kai");
-    expect(resolveEditorBodyFontStack({ choice: "wenkai-screen", customFamily: "" })).toContain("Ponder Kai Screen");
-    expect(resolveEditorBodyFontStack({ choice: "zhuque", customFamily: "" })).toContain("Ponder Fangsong");
-    expect(resolveEditorBodyFontStack({ choice: "source-han-serif", customFamily: "" })).toContain("Ponder Song");
-    expect(resolveEditorBodyFontStack({ choice: "neo-zhi-song", customFamily: "" })).toContain("Ponder Zhi Song");
-    expect(resolveEditorBodyFontStack({ choice: "source-han-serif", customFamily: "" })).toContain("Source Serif 4");
-    expect(resolveEditorBodyFontStack({ choice: "source-han-sans", customFamily: "" })).toContain("Ponder Hei");
+    expect(resolveEditorBodyFontStack({ choice: "inter", customFamily: "" })).toContain("Ponder Share Inter");
     expect(resolveEditorBodyFontStack({ choice: "source-serif", customFamily: "" })).toContain("Source Serif 4");
-    expect(resolveEditorBodyFontStack({ choice: "custom", customFamily: "LXGW WenKai" })).toContain("LXGW WenKai");
-    expect(resolveEditorBodyFontStack({ choice: "custom", customFamily: "LXGW WenKai" })).toContain("PingFang SC");
+    expect(resolveEditorBodyFontStack({ choice: "custom", customFamily: "Avenir Next" })).toContain("Avenir Next");
+    expect(resolveEditorBodyFontStack({ choice: "custom", customFamily: "Avenir Next" })).toContain("Ponder Offline Sans");
     expect(resolveEditorBodyFontStack({ choice: "custom", customFamily: "bad; family" })).toBeNull();
   });
 
@@ -111,9 +110,9 @@ describe("editor body font preference", () => {
       },
     };
 
-    applyEditorBodyFontPreference({ choice: "source-han-sans", customFamily: "" });
-    expect(dataset.editorBodyFont).toBe("source-han-sans");
-    expect(style.get("--editor-body-font-family")).toContain("Ponder Hei");
+    applyEditorBodyFontPreference({ choice: "source-serif", customFamily: "" });
+    expect(dataset.editorBodyFont).toBe("source-serif");
+    expect(style.get("--editor-body-font-family")).toContain("Source Serif 4");
 
     applyEditorBodyFontPreference({ choice: "system", customFamily: "" });
     expect(dataset.editorBodyFont).toBeUndefined();
@@ -129,12 +128,12 @@ describe("editor body font preference", () => {
         removeProperty: key => style.delete(key),
       } },
     };
-    for (const id of ["maple-mono-cn", "jetbrains"]) {
+    for (const id of ["jetbrains"]) {
       applyEditorBodyFontPreference({ choice: id, customFamily: "" });
       expect(dataset.editorCodeFont).toBe(id);
       expect(style.get("--editor-code-font-family")).toContain(FONT_CATALOG[id].family);
       expect(style.get("--editor-code-font-family")).toEndWith("monospace");
-      for (const next of ["wenkai", "source-han-serif", "heavy", "custom", "system"]) {
+      for (const next of ["inter", "source-serif", "anton", "custom", "system"]) {
         applyEditorBodyFontPreference({ choice: next, customFamily: "Arial" });
         expect(dataset.editorCodeFont).toBeUndefined();
         expect(style.has("--editor-code-font-family")).toBe(false);
@@ -145,7 +144,7 @@ describe("editor body font preference", () => {
   test("returns font preview stacks for bundled choices", () => {
     expect(getFontChoicePreviewStack("system")).toBeUndefined();
     expect(getFontChoicePreviewStack("custom")).toBeUndefined();
-    expect(getFontChoicePreviewStack("wenkai")).toContain("Ponder Kai");
-    expect(getFontChoicePreviewStack("zhuque")).toContain("Ponder Fangsong");
+    expect(getFontChoicePreviewStack("source-serif")).toContain("Source Serif 4");
+    expect(getFontChoicePreviewStack("inter")).toContain("Ponder Share Inter");
   });
 });

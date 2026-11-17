@@ -1,9 +1,8 @@
-// Builds Ponder for AppKeep: one ES module (dist/app.js) from entry.mjs with the same
-// esbuild settings as Ponder's scripts/build-cloudflare-worker.mjs, minus code splitting,
-// since an AppKeep package's prebuilt module is a single file. Copies the D1 migrations.
-//   bun run build:web      (from the repo root, Node 24)
-//   node appkeep/build.mjs
-//   appkeep publish appkeep --prebuilt appkeep/dist/app.js --assets apps/web/dist
+// Builds Ponder's Worker for AppKeep: one ES module (appkeep/dist/app.js) from entry.mjs. An AppKeep
+// package's prebuilt module is a single file, so there is no code splitting. The D1 migrations are read
+// from the repo root's migrations/ (see altstack.json). From the repo root:
+//   bun run build          (bun run build:web, then this script)
+//   appkeep publish .      (altstack.json's "build" block runs the build first)
 import { build } from "esbuild";
 import fs from "node:fs";
 import path from "node:path";
@@ -34,7 +33,5 @@ await build({
   },
 });
 
-fs.rmSync(path.join(here, "migrations"), { recursive: true, force: true });
-fs.cpSync(path.join(src, "migrations"), path.join(here, "migrations"), { recursive: true });
 const size = fs.statSync(path.join(here, "dist/app.js")).size;
-console.log(`dist/app.js ${(size / 1024).toFixed(0)} KB, ${fs.readdirSync(path.join(here, "migrations")).length} migrations`);
+console.log(`appkeep/dist/app.js ${(size / 1024).toFixed(0)} KB`);

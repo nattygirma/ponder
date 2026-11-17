@@ -42,7 +42,7 @@ export const updateNoteImagePreference = <K extends keyof NoteImagePreferences>(
 
 const choices = {
   theme: NOTE_IMAGE_THEME_OPTIONS,
-  fontStyle: ["auto", "kai", "serif", "sans", "mono", ...FONT_IDS],
+  fontStyle: ["auto", "serif", "sans", "mono", ...FONT_IDS],
   fontSize: ["sm", "md", "lg"],
   cardWidth: ["compact", "standard", "wide"],
   format: ["png", "jpeg"],

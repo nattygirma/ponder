@@ -9,7 +9,7 @@ import { Hono } from "hono";
 import { registerImportContextGuard, registerImportRoutes } from "./import-routes";
 import { cors } from "hono/cors";
 import { resolveContainerImageSource } from "./container-image-source";
-import apiProbe from "../../../docs/openapi.json";
+import apiProbe from "../openapi.json";
 import releaseSummary from "../../../release-summary.json";
 import {
   authenticateRequest,

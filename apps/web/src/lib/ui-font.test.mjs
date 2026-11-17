@@ -34,11 +34,11 @@ describe("interface font preference", () => {
 
   test("persists a bundled face and a custom family independently of note text", () => {
     const values = installLocalStorage();
-    writeUiFontPreference({ choice: "wenkai", customFamily: "霞鹜文楷" });
-    expect(values.get(UI_FONT_STORAGE_KEY)).toBe("wenkai");
-    expect(values.get(UI_FONT_CUSTOM_STORAGE_KEY)).toBe("霞鹜文楷");
+    writeUiFontPreference({ choice: "inter", customFamily: "Georgia" });
+    expect(values.get(UI_FONT_STORAGE_KEY)).toBe("inter");
+    expect(values.get(UI_FONT_CUSTOM_STORAGE_KEY)).toBe("Georgia");
     expect(values.has("ponder.editorBodyFont")).toBe(false);
-    expect(readUiFontPreference()).toEqual({ choice: "wenkai", customFamily: "霞鹜文楷" });
+    expect(readUiFontPreference()).toEqual({ choice: "inter", customFamily: "Georgia" });
   });
 
   test("falls back when local storage is unavailable", () => {
@@ -53,7 +53,7 @@ describe("interface font preference", () => {
       },
     };
     expect(readUiFontPreference()).toEqual({ choice: "system", customFamily: "" });
-    expect(() => writeUiFontPreference({ choice: "source-han-sans", customFamily: "" })).not.toThrow();
+    expect(() => writeUiFontPreference({ choice: "source-serif", customFamily: "" })).not.toThrow();
   });
 
   test("publishes the resolved stack on the document and clears it for the system face", () => {
@@ -73,7 +73,7 @@ describe("interface font preference", () => {
     applyUiFontPreference({ choice: "custom", customFamily: "Songti SC" });
     expect(dataset.uiFont).toBe("custom");
     expect(style.get("--ui-font-family")).toContain("Songti SC");
-    expect(style.get("--ui-font-family")).toContain("PingFang SC");
+    expect(style.get("--ui-font-family")).toContain("Ponder Offline Sans");
 
     applyUiFontPreference({ choice: "custom", customFamily: "bad; family" });
     expect(dataset.uiFont).toBeUndefined();

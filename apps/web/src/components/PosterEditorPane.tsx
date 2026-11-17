@@ -452,11 +452,7 @@ export default function PosterEditorPane({
       locked: false,
       fill: style === "badge" ? "#ffffff" : "#07130b",
       fontSize: Math.round(size),
-      fontFamily: zh
-        ? style === "heading"
-          ? "思源黑体 Heavy"
-          : "思源黑体"
-        : "Inter",
+      fontFamily: "Inter",
       fontWeight: "normal",
       textAlign: "left",
       ...(style === "badge"

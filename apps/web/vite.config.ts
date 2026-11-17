@@ -7,7 +7,6 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath, URL } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
-import { localDevelopmentAuth } from "./local-dev-auth";
 import { publicShareMarkdownDev } from "./share-markdown-dev";
 import { resolveAppVersion, resolveReleaseTimestamp } from "./build-metadata";
 
@@ -148,7 +147,6 @@ export default defineConfig({
   plugins: [
     automaticPosterThumbnails(),
     tailwindcss(),
-    localDevelopmentAuth(),
     publicShareMarkdownDev(),
     developmentServiceWorkerReset,
     react(),
@@ -201,7 +199,7 @@ export default defineConfig({
               request.mode === "navigate" &&
               // Share HTML includes the note. Leave it out of the shared navigation cache.
               !/^\/(?:share|s|_altstack)\//.test(url.pathname) &&
-              !["/mobile-edit.html", "/note-print.html", "/tiptap-ime-test.html"].includes(url.pathname),
+              url.pathname !== "/note-print.html",
             handler: "NetworkFirst",
             options: {
               cacheName: "ponder-app-shell",
@@ -303,9 +301,7 @@ export default defineConfig({
     rolldownOptions: {
       input: {
         app: fileURLToPath(new URL("./index.html", import.meta.url)),
-        "mobile-edit": fileURLToPath(new URL("./mobile-edit.html", import.meta.url)),
         "note-print": fileURLToPath(new URL("./note-print.html", import.meta.url)),
-        "tiptap-ime-test": fileURLToPath(new URL("./tiptap-ime-test.html", import.meta.url)),
         ...(isDesktopBuild
           ? {
               "desktop-renderer-test": fileURLToPath(
@@ -323,13 +319,6 @@ export default defineConfig({
           // a basic button or locale load the whole editor at startup.
           includeDependenciesRecursively: false,
           groups: [
-            {
-              // Font coverage tables are static data used by image sharing.
-              // Keep them out of the editor component's JavaScript chunk.
-              name: "note-image-font-manifest",
-              test: /[\\/]note-image-font-manifest\.ts$/,
-              priority: 51,
-            },
             {
               name: "vendor-code-highlight",
               test: /node_modules[\\/](?:lowlight|highlight\.js)[\\/]/,

@@ -66,7 +66,7 @@ export type ShareBodyAccess = {
 };
 
 export const PUBLISHED_NOTE_BODY_FONTS = [
-  "wenkai-screen", "neo-zhi-song", "source-serif", ...FONT_IDS,
+  "source-serif", ...FONT_IDS,
 ] as const;
 
 export type PublishedNoteBodyFont = (typeof PUBLISHED_NOTE_BODY_FONTS)[number];

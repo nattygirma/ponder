@@ -1,2 +1,2 @@
-# Build output: node build.mjs copies ../migrations here.
-migrations/
+# Build output: node appkeep/build.mjs writes dist/app.js.
+dist/

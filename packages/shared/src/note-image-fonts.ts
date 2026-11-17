@@ -1,9 +1,7 @@
 import { NOTE_IMAGE_FONT_NOTICES } from "./note-image-font-notices";
-import { NOTE_IMAGE_FONT_SUBSETS } from "./note-image-font-manifest";
-import { NOTE_IMAGE_TEMPLATE_TYPOGRAPHY, resolveTheme, type NoteImageTheme, type NoteImageFontStyle } from "./note-image-card";
+import { resolveTheme, type NoteImageTheme, type NoteImageFontStyle } from "./note-image-card";
 import { isRemoteNoteImageFont } from "./font-catalog";
-import { configureBundledFontAssets, loadFontBlocks, loadCatalogFont, loadOfflineFonts, withFontDeadline } from "./font-loader";
-import { pinnedFontUrl } from "./font-resources";
+import { configureBundledFontAssets, loadCatalogFont, loadOfflineFonts, withFontDeadline } from "./font-loader";
 export { fontSubsetContains, createRemoteFontResourceLoader, loadRemoteFontResource } from "./font-loader";
 
 type AssetUrl = string | number | { uri: string };
@@ -49,19 +47,15 @@ export const prepareNoteImageAssets = async ({ theme, fontStyle = "auto", text, 
     if (!asset || typeof asset === "number") throw new Error("NOTE_IMAGE_ASSET_UNAVAILABLE");
     return asDataUrl(typeof asset === "string" ? asset : asset.uri);
   };
+  // Template typography uses the bundled Inter and Geist Mono, which the offline fonts already cover.
   const fallbackCss = await loadOfflineFonts(text, embed);
-  const preset = NOTE_IMAGE_TEMPLATE_TYPOGRAPHY[active];
-  const fontIds = [...new Set([...preset.body, ...preset.heading])];
-  const catalog = fontStyle === "auto"
-    ? fontIds.flatMap(id => NOTE_IMAGE_FONT_SUBSETS[id].map(block => ({ ...block, asset: pinnedFontUrl(`template/${block.asset}`) })))
-    : [];
   let optionalCss = "";
   let fontFallback = false;
   let fontsReady: Promise<unknown> | undefined;
   try {
     const optional = isRemoteNoteImageFont(fontStyle)
       ? loadCatalogFont(fontStyle, text, { embed })
-      : loadFontBlocks(catalog, text, { embed });
+      : Promise.resolve("");
     // Retain the original operation so renderers can recover after the render deadline.
     fontsReady = optional;
     optionalCss = await (fallbackOnError ? withFontDeadline(optional) : optional);

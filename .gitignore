@@ -2,30 +2,17 @@
 .env
 .env.*
 !.env.example
-!.env.local.example
-!.env.android.local.example
-!.env.local-dev.example
 
 node_modules/
 __pycache__/
 *.py[cod]
 .idea/
 dist/
-!packages/plugin-api/dist/
-!packages/plugin-api/dist/**
 build/
-apps/extension/dist-firefox/
-apps/extension/web-ext-artifacts/
-# Built store packages. Listing screenshots and promo tiles in this folder stay tracked.
-apps/extension/store-assets/*.zip
-release/desktop/
 coverage/
 playwright-report/
 test-results/
 blob-report/
-
-# Rust sidecar build artifacts.
-target/
 
 .wrangler/
 .wrangler.generated-migrations/
@@ -36,23 +23,7 @@ wrangler.local.toml
 
 *.log
 
-# Android signing material must never be committed.
-*.jks
-*.keystore
 *.p12
 credentials.json
 *-key.pem
 
-# Local HyperFrames video workspace.
-/videos/ponder-promo/
-/videos/ponder-launch/
-
-# Local App Review crash dumps / image self-test screenshots.
-.tmp-app-review-crashes/
-
-# Generated Expo iOS tree; store iOS is apps/ios.
-apps/mobile/ios/
-
-# Local brand concept and research drafts.
-/assets/brand/ponder-concept-13.png
-/docs/notion-ai-feature-landscape.en-US.md

@@ -16,10 +16,9 @@ import { downloadNotePrintPdf } from "@/lib/note-print-pdf";
 import katexStyles from "katex/dist/katex.min.css?inline";
 import githubHighlightStyles from "highlight.js/styles/github.css?inline";
 import printStyles from "@/styles/note-print.css?inline";
-import "@fontsource-variable/noto-sans-sc/wght.css";
 import "@/styles/note-print-screen.css";
 
-const PRINT_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", "Noto Sans SC Variable", sans-serif';
+const PRINT_FONT_FAMILY = '-apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
 let printTitle = "Ponder";
 let printPreparingLabel = "";
 let printReadyLabel = "";

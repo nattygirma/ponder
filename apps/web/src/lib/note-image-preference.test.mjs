@@ -37,8 +37,8 @@ test('invalid fields fall back independently while valid false choices survive',
 });
 
 test('saved classic theme opens as glass while preserving custom typography and visibility', () => {
-  withStorage({ [key]: JSON.stringify({ theme: 'gradient', fontStyle: 'heavy', showTitle: false }) }, () => {
-    expect(readNoteImagePreferences()).toMatchObject({ theme: 'glass', fontStyle: 'heavy', showTitle: false });
+  withStorage({ [key]: JSON.stringify({ theme: 'gradient', fontStyle: 'anton', showTitle: false }) }, () => {
+    expect(readNoteImagePreferences()).toMatchObject({ theme: 'glass', fontStyle: 'anton', showTitle: false });
   });
 });
 

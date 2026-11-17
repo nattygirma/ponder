@@ -233,7 +233,7 @@ export const TEMPLATES: Template[] = [
           Object.assign(head, { qcName: `paper-list:row:${index}:heading` });
           const numberText = `${index + 1}.`;
           const numeralSize = 167 * u * scale;
-          const number = bookText(numberText, margin, y + 5 * u * scale, numberWidth, { fontSize: numeralSize * Math.min(1, numberWidth * 0.98 / measure(numberText, numeralSize, 'normal', '思源宋体')), fill: p.ink, fontFamily: '思源宋体', lineHeight: 1 });
+          const number = bookText(numberText, margin, y + 5 * u * scale, numberWidth, { fontSize: numeralSize * Math.min(1, numberWidth * 0.98 / measure(numberText, numeralSize, 'normal', '思源宋体')), fill: p.ink, fontFamily: 'DM Serif Display', lineHeight: 1 });
           const plusSize = 36 * u * scale;
           const plusX = w * 0.865 - plusSize / 2;
           result.push(number, head,
@@ -269,8 +269,8 @@ export const TEMPLATES: Template[] = [
         list = renderRows(scale);
       }
       const watermarks = [
-        bookText('… a few notes from the reading room', -w * 0.23, h * 0.54, w * 1.45, { fontSize: 68 * u, fill: p.ink, fontFamily: '思源宋体', fontStyle: 'italic', angle: 19, opacity: 0.055 }),
-        bookText('of the pages we keep returning to …', -w * 0.09, h * 0.89, w * 1.42, { fontSize: 59 * u, fill: p.ink, fontFamily: '思源宋体', fontStyle: 'italic', angle: -15, opacity: 0.045 }),
+        bookText('… a few notes from the reading room', -w * 0.23, h * 0.54, w * 1.45, { fontSize: 68 * u, fill: p.ink, fontFamily: 'DM Serif Display', fontStyle: 'italic', angle: 19, opacity: 0.055 }),
+        bookText('of the pages we keep returning to …', -w * 0.09, h * 0.89, w * 1.42, { fontSize: 59 * u, fill: p.ink, fontFamily: 'DM Serif Display', fontStyle: 'italic', angle: -15, opacity: 0.045 }),
       ];
       watermarks.forEach(mark => Object.assign(mark, { qcName: 'paper-list:watermark' }));
       return { background: solid(p.bg), objects: [...paperListPaper(w, h, p.ink), ...watermarks, ...objects, ...list.objects] };
@@ -800,7 +800,7 @@ const PREMIUM: Template[] = [
         textbox(`No. ${digits(i, false).padStart(2, '0')}`, x0 + inner * 0.5, headY + ks * 0.55, inner * 0.5, { fontSize: ks * 1.2, fill: p.ink, fontFamily: 'DM Serif Display', textAlign: 'right', lineHeight: 1 }),
         textbox(i.title, x0, top, tw, { qcRole: 'title', fontSize: size, fill: p.ink, fontWeight: 'bold', lineHeight: 1.08, charSpacing: -20 }),
         rule(x0, top + th + 26 * u, Math.min(w * 0.12, 150 * u), p.accent, Math.max(5, 7 * u), false, 1),
-        ...sub(i, x0, top + th + 52 * u, tw * 0.92, dek, p.sub, { fontFamily: '思源宋体', lineHeight: 1.35 }),
+        ...sub(i, x0, top + th + 52 * u, tw * 0.92, dek, p.sub, { fontFamily: 'DM Serif Display', lineHeight: 1.35 }),
         rule(x0, footY, inner, p.ink, Math.max(1, 1.5 * u), false, 0.55),
       ) };
     },

@@ -38,29 +38,29 @@ Ponder is a modified version of [EdgeEver](https://github.com/tianma-if/edgeever
 
 The simplest way to use Ponder is to [get it on AppKeep](https://appkeep.io/apps/ponder). AppKeep runs your own copy, signs you and your team in with your AppKeep accounts, and stores your files.
 
-### Hosting it yourself
+### What this repository holds
 
-Ponder is built and tested on AppKeep. The Cloudflare Workers and Docker setups inherited from EdgeEver are still in the code ([Cloudflare](docs/manual-deploy.md), [Docker](docs/deploy-docker.md)), but they have not been retested since sign-in moved to AppKeep, so expect rough edges.
-
-### Desktop, mobile and the web clipper
-
-The source for the desktop app, the iOS and Android apps, and the browser web clipper is in `apps/`. No Ponder builds of them have been published yet.
+This repository is the AppKeep version of Ponder, in English only. It also keeps the desktop app (`apps/desktop`, with its Rust sidecar in `crates`) and the iOS app (`apps/ios`); `altstack.json` leaves those out of what AppKeep receives. The other parts of EdgeEver (the Android app, the web clipper, the docs site, the Docker and self-hosted Cloudflare setups, the release tooling, and the Chinese language and fonts) were removed in 2.24.0. They are still in [EdgeEver](https://github.com/tianma-if/edgeever) and in this repository's history before 2.24.0.
 
 ## Development
 
 ```sh
 bun install
-bun run dev
+appkeep dev .
 ```
 
-Local development signs in automatically. Fresh databases use `owner` / `ponder-local-dev`.
+`appkeep dev` builds the app if needed and runs it locally the way AppKeep does, signed in as you.
 
 | Task | Command |
 | :--- | :--- |
 | Type check | `bun run typecheck` |
-| Build the web app | `bun run build:web` (Node 24, or Node 22 with `NODE_OPTIONS=--experimental-strip-types`) |
-| Build for AppKeep | `node appkeep/build.mjs` |
-| Publish to AppKeep | `appkeep publish appkeep --prebuilt appkeep/dist/app.js --assets apps/web/dist` |
+| Tests | `bun run test` |
+| Build the web app | `bun run build:web` (Node 24, or Node 22) |
+| Build everything for AppKeep | `bun run build` (the web app, then `appkeep/build.mjs`) |
+| Publish to AppKeep | `appkeep publish .` (runs the build in `altstack.json` first) |
+| Run the desktop app | `bun run dev:desktop` |
+| Build the desktop app | `bun run build:desktop` (needs Rust for the sidecar) |
+| Build the iOS app | see `apps/ios/README.md` |
 
 ### Project layout
 
@@ -68,10 +68,14 @@ Local development signs in automatically. Fresh databases use `owner` / `ponder-
 | :--- | :--- |
 | `apps/web` | The web app: React, Vite, TipTap and Tailwind |
 | `apps/api` | The API: Hono on Cloudflare Workers, with D1 for data and R2 for files |
-| `packages/shared` | Types, translations and logic shared by every app |
+| `packages/shared` | Types, translations and logic shared by the web app and the API |
+| `packages/client`, `packages/plugin-api`, `packages/public-network` | The web app's API client, the plugin contracts, and the public-network policy for outgoing requests |
+| `apps/desktop`, `crates/desktop-sidecar` | The Electron desktop app and its Rust sidecar (not sent to AppKeep) |
+| `apps/ios` | The native iOS app (not sent to AppKeep) |
+| `scripts`, `tests` | Build helpers and the tests that span apps |
 | `migrations` | Database migrations, applied in order |
-| `appkeep` | The AppKeep entry point, build script and manifest |
-| `apps/desktop`, `apps/ios`, `apps/mobile`, `apps/extension` | Native apps and the web clipper |
+| `appkeep` | The AppKeep Worker entry, its build script and the store pictures |
+| `altstack.json` | The AppKeep manifest: services, permissions and the build |
 
 Live co-editing uses Yjs over HTTP through the app's own database, because AppKeep apps have no WebSockets. Edits reach other people in about a second.
 

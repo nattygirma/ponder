@@ -4,7 +4,6 @@ import { spawnSync } from "node:child_process";
 
 const source = readFileSync(new URL("./index.ts", import.meta.url), "utf8");
 const mainSource = readFileSync(new URL("../main.tsx", import.meta.url), "utf8");
-const mobileEditorSource = readFileSync(new URL("../mobile-edit.tsx", import.meta.url), "utf8");
 const viteConfig = readFileSync(new URL("../../vite.config.ts", import.meta.url), "utf8");
 
 describe("lazy Japanese catalog", () => {
@@ -15,9 +14,8 @@ describe("lazy Japanese catalog", () => {
     expect(source).toContain("export const bootstrapI18n");
   });
 
-  test("loads Japanese before the web and mobile editor shells render", () => {
+  test("loads Japanese before the web shell renders", () => {
     expect(mainSource).toContain("await bootstrapI18n()");
-    expect(mobileEditorSource).toContain("void bootstrapI18n().then(() => {");
   });
 
   test("keeps the Japanese chunk out of HTML modulepreload and caches it after first use", () => {

@@ -21,8 +21,8 @@ import {
 } from "@ponder/shared";
 import { TEMPLATES, sourceOf, templatesFor } from "./vendor/qiaomu/templates";
 import { BadgeBox } from "./vendor/qiaomu/badge";
-import { resolvePair, usePairing } from "./vendor/qiaomu/typeset";
-import { POSTER_FONTS, loadDesignFonts } from "./fonts";
+import { usePairing } from "./vendor/qiaomu/typeset";
+import { loadDesignFonts } from "./fonts";
 import { matchesImageSlot, type ImageSlot } from "../poster-image-replacement";
 import { composePosterTemplate, posterTemplateHeaderHeight } from "../poster-template-content";
 import {
@@ -211,19 +211,15 @@ export async function buildPosterDesign(input: {
 }): Promise<PosterDocument> {
   const template =
     TEMPLATES.find((entry) => entry.id === input.id) ?? TEMPLATES[0]!;
-  const pairing = input.zh
-      ? resolvePair(template.id, (family) =>
-          POSTER_FONTS.some((font) => font.family === family),
-        )
-      : {
-          title:
-            template.id === "newspaper" || template.id === "folio" || template.id === "paper-list"
-              ? "DM Serif Display"
-              : "Inter",
-          body: "Inter",
-          titleBold: true,
-          missing: [],
-        };
+  const pairing = {
+    title:
+      template.id === "newspaper" || template.id === "folio" || template.id === "paper-list"
+        ? "DM Serif Display"
+        : "Inter",
+    body: "Inter",
+    titleBold: true,
+    missing: [],
+  };
   await loadDesignFonts([pairing.title, pairing.body, "DM Serif Display"].filter((family): family is string => Boolean(family)), [input.title, input.subtitle, input.badge, ...(input.points ?? []), "No. 01 2026"].join(" "));
   const build = () => {
     usePairing(pairing);

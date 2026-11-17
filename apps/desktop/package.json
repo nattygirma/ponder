@@ -14,8 +14,10 @@
     "verify-origin-migration": "electron ../../scripts/renderer-origin-verifier"
   },
   "devDependencies": {
+    "@electron/asar": "3.4.1",
     "electron": "44.7.0",
-    "electron-builder": "^26.0.12"
+    "electron-builder": "^26.0.12",
+    "sharp": "0.35.5"
   },
   "dependencies": {
     "@agentclientprotocol/sdk": "^1.5.1",

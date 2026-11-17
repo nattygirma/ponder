@@ -10,9 +10,9 @@ describe("editor body font preference", () => {
     expect(preferenceCard).toContain('t("settings.editorBodyFontTitle")');
     expect(preferenceCard).toContain("NOTE_BODY_FONT_MENU_GROUPS");
     expect(preferenceCard).not.toContain("editorBodyFontGroups");
-    expect(preferenceCard).toContain('["wenkai", "zhuque"]');
+    expect(preferenceCard).toContain('catalogFontItem("inter")');
     expect(preferenceCard).toContain('value={id} textValue={t(FONT_CATALOG[id].labelKey)}');
-    expect(preferenceCard).toContain('["source-han-serif", "sourceHanSerif"]');
+    expect(preferenceCard).toContain('value="source-serif"');
     expect(preferenceCard).toContain('value="custom"');
     expect(fontFaces).toContain("configureBundledFontAssets(noteImageAssetUrls)");
     expect(fontFaces).not.toContain("loadOfflineFonts(");
@@ -28,9 +28,8 @@ describe("editor body font preference", () => {
     expect(editorFonts).toContain("html[data-ui-font]");
     expect(editorFonts).toContain("html[data-ui-font]:not([data-editor-body-font]) .ponder-editor[data-editor-theme=\"default\"] .ProseMirror");
     expect(editorFonts).toContain("html[data-ui-font] .ponder-public-share");
-    for (const fileName of ["kai.woff2", "kai-screen.woff2", "fangsong.woff2", "song.woff2", "zhi-song.woff2", "hei.woff2", "source-serif-4-regular.woff2", "OFL-lxgw-wenkai.txt", "OFL-zhuque-fangsong.txt", "OFL-source-han-serif.txt", "OFL-source-serif-4.txt", "IPA-lxgw-neo-zhi-song.txt"]) {
-      expect(existsSync(new URL(`../../assets/fonts/editor-body/${fileName}`, import.meta.url))).toBe(true);
-    }
+    // Body fonts load from the pinned CDN; the web app bundles no font files of its own.
+    expect(existsSync(new URL("../../assets/fonts", import.meta.url))).toBe(false);
   });
 
   test("scopes code source fonts to the explicit code font preference", () => {

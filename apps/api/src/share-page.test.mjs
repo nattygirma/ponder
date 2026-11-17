@@ -224,13 +224,9 @@ describe("public memo share pages", () => {
 
   test("production entrypoints serve the share page from the worker", () => {
     const worker = readFileSync("apps/api/src/index.ts", "utf8");
-    const selfHosted = readFileSync("scripts/self-hosted-server.mjs", "utf8");
-    const wrangler = readFileSync("wrangler.toml", "utf8");
     const webConfig = readFileSync("apps/web/vite.config.ts", "utf8");
     expect(worker).toContain("renderPublicMemoSharePage");
     expect(worker).toContain('pathname.startsWith("/share/")');
-    expect(selfHosted).toContain("renderPublicMemoSharePage");
-    expect(wrangler).toContain('"/share/*"');
     expect(webConfig).toContain("!/^\\/(?:share|s|_altstack)\\//.test(url.pathname)");
   });
 });

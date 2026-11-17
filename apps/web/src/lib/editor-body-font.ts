@@ -7,7 +7,7 @@ export const EDITOR_BODY_FONT_STORAGE_KEY = "ponder.editorBodyFont";
 export const EDITOR_BODY_FONT_CUSTOM_STORAGE_KEY = "ponder.editorBodyFontCustom";
 
 // Legacy choices remain readable, but new selections use the shared font directory.
-export const LEGACY_EDITOR_BODY_FONT_CHOICES = ["wenkai-screen", "neo-zhi-song", "source-serif"] as const;
+export const LEGACY_EDITOR_BODY_FONT_CHOICES = ["source-serif"] as const;
 export const EDITOR_BODY_FONT_CHOICES = ["system", ...FONT_IDS, ...LEGACY_EDITOR_BODY_FONT_CHOICES, "custom"] as const;
 
 export type EditorBodyFontChoice = (typeof EDITOR_BODY_FONT_CHOICES)[number];
@@ -17,23 +17,19 @@ export type EditorBodyFontPreference = {
   customFamily: string;
 };
 
-const CJK_FALLBACK =
-  '"Ponder Offline Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif';
+const FALLBACK_STACK =
+  '"Ponder Offline Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
 
+/** Fonts the interface (not just note bodies) may use. */
 export const BUNDLED_FONT_STACKS = {
-  wenkai: `"Ponder Kai", ${CJK_FALLBACK}`,
-  "wenkai-screen": `"Ponder Kai Screen", ${CJK_FALLBACK}`,
-  zhuque: `"Ponder Fangsong", ${CJK_FALLBACK}`,
-  "source-han-serif": `"Source Serif 4", "Ponder Song", ${CJK_FALLBACK}`,
-  "neo-zhi-song": `"Ponder Zhi Song", ${CJK_FALLBACK}`,
-  "source-han-sans": `"Ponder Hei", ${CJK_FALLBACK}`,
-  "source-serif": `"Source Serif 4", ${CJK_FALLBACK}`,
+  inter: FALLBACK_STACK,
+  "source-serif": `"Source Serif 4", ${FALLBACK_STACK}`,
 } as const;
 
 export const getFontChoicePreviewStack = (choice: EditorBodyFontChoice): string | undefined => {
   if (choice === "system" || choice === "custom") return undefined;
   const bundled = BUNDLED_FONT_STACKS[choice as keyof typeof BUNDLED_FONT_STACKS];
-  return isRemoteNoteImageFont(choice) ? `${catalogFontStack(choice)}, ${bundled ?? CJK_FALLBACK}` : bundled;
+  return isRemoteNoteImageFont(choice) ? `${catalogFontStack(choice)}, ${bundled ?? FALLBACK_STACK}` : bundled;
 };
 
 const CUSTOM_FONT_FAMILY_PATTERN = /^[\p{L}\p{N}\s,'"._-]+$/u;
@@ -59,7 +55,7 @@ export const resolveEditorBodyFontStack = (preference: EditorBodyFontPreference)
   if (preference.choice === "system") return null;
   if (preference.choice === "custom") {
     const family = sanitizeEditorBodyFontFamily(preference.customFamily);
-    return family ? `${family}, ${CJK_FALLBACK}` : null;
+    return family ? `${family}, ${FALLBACK_STACK}` : null;
   }
   return getFontChoicePreviewStack(preference.choice);
 };

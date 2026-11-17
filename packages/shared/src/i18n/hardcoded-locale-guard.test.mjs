@@ -6,7 +6,7 @@ import { join, relative } from "node:path";
 // comparison against a specific language usually means a screen that some
 // languages will not get, so it has to be justified here first.
 const root = join(import.meta.dir, "../../../..");
-const scanned = ["apps/web/src", "apps/desktop/src", "apps/api/src", "apps/extension/src", "packages/shared/src"];
+const scanned = ["apps/web/src", "apps/desktop/src", "apps/api/src", "packages/shared/src"];
 // `i18n` directories hold the locale resolvers and catalogs themselves.
 const skippedDirectories = new Set(["node_modules", "dist", "i18n"]);
 
@@ -24,9 +24,6 @@ const allowed = [
   { file: "apps/desktop/src/main/desktop-copy.mjs", line: "if (language === ", reason: "locale resolver of the desktop main process, which cannot import the shared one" },
   { file: "apps/web/src/lib/companion-locale.ts", line: 'locale === "ru" ? "en-US"', reason: "servers before Russian companion support reject \"ru\"" },
   { file: "apps/web/src/lib/infographic-samples.ts", line: "if (lang && lang.toLowerCase().startsWith(", reason: "sample titles and descriptions are authored only in Chinese, English and Japanese" },
-  { file: "apps/extension/src/video/transcript.ts", line: "if (normalized.startsWith(", reason: "groups subtitle tracks by content language" },
-  { file: "apps/extension/src/video/read-youtube-in-page.ts", line: "if (normalized.startsWith(", reason: "groups subtitle tracks by content language" },
-  { file: "apps/extension/src/video/read-bilibili-in-page.ts", line: "if (normalized.startsWith(", reason: "groups subtitle tracks by content language" },
   { file: "packages/shared/src/companion.ts", line: 'fallbackLocale !== "pl"', reason: "tells English from Polish typed without diacritics" },
 ];
 

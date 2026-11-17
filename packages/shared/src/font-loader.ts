@@ -2,7 +2,6 @@ import { POSTER_FONT_NOTICES } from "./poster-font-notices";
 import { readFontCache, writeFontCache } from "./note-image-font-cache";
 import { FONT_CATALOG, parseRemoteFontCss, remoteFontCssUrl, remoteFontUrls, remoteOriginalFont, remoteFontIntegrity, type RemoteNoteImageFont } from "./font-catalog";
 import { OFFLINE_MONO_NOTICE } from "./offline-font-notices";
-import { NOTE_IMAGE_REMOTE_FONT_NOTICES } from "./note-image-remote-font-notices";
 
 import { OFFLINE_SANS_FAMILY, OFFLINE_SANS_URL, OFFLINE_MONO_FAMILY, OFFLINE_MONO_URL, LEGACY_BODY_FONTS, pinnedFontUrl } from "./font-resources";
 import type { RemoteFontSubset } from "./font-catalog";
@@ -123,9 +122,7 @@ export const loadCatalogFont = async (id: RemoteNoteImageFont, text: string, { e
   const catalog = original ? [original] : parseRemoteFontCss(new TextDecoder().decode(await loadRemoteFontResource(remoteFontCssUrl(id), true)), id);
   const css = await loadFontBlocks(catalog, text, { embed, family });
   if (!css) return "";
-  const notices = POSTER_FONT_NOTICES[id] ?? (original
-    ? `Original font loaded unchanged from ${original.asset}. Original copyright and licensing metadata are retained in the font container. Alibaba: https://fonts.alibabagroup.com/ ; YouShe: https://www.uisdc.com/ . No conversion or subsetting is performed.`
-    : NOTE_IMAGE_REMOTE_FONT_NOTICES);
+  const notices = POSTER_FONT_NOTICES[id] ?? `Font loaded unchanged from ${original?.asset ?? remoteFontCssUrl(id)}; its copyright and licensing metadata are retained in the font file.`;
   return `/*! ${notices.replaceAll("*/", "* /")} */\n${css}`;
 };
 
@@ -163,7 +160,7 @@ export const loadOfflineFonts = async (text: string, embed = false) => {
     loadFontBlocks([{ asset: OFFLINE_MONO_URL, family: OFFLINE_MONO_FAMILY, weight: "100 900", range: "U+0-024F" }], text, { embed }),
   ]);
   const css = results.flatMap(result => result.status === "fulfilled" ? [result.value] : []).filter(Boolean).join("\n");
-  return css && embed ? `/*! ${POSTER_FONT_NOTICES["source-han-sans"].replaceAll("*/", "* /")} */\n/*! ${OFFLINE_MONO_NOTICE.replaceAll("*/", "* /")} */\n${css}` : css;
+  return css && embed ? `/*! ${POSTER_FONT_NOTICES.inter.replaceAll("*/", "* /")} */\n/*! ${OFFLINE_MONO_NOTICE.replaceAll("*/", "* /")} */\n${css}` : css;
 };
 
 export type BodyFontId = RemoteNoteImageFont | keyof typeof LEGACY_BODY_FONTS;

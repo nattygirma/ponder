@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { WORKSPACE_PAGE_TITLE_CLASSNAME } from "@/lib/workspace-ui";
 import { marked } from "marked";
-import migrationGuideEnglishMarkdown from "../../../../docs/evernote-migration-guide.md?raw";
+import migrationGuideEnglishMarkdown from "@/content/evernote-migration-guide.md?raw";
 import { ExecutionCenterButton } from "@/components/execution/ExecutionCenterButton";
 
 export const EvernoteImportGuidePane = ({ onClose, onOpenExecutionCenter }: { onClose: () => void; onOpenExecutionCenter?: () => void }) => {

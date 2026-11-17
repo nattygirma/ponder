@@ -172,11 +172,11 @@ describe("public memo shares", () => {
   test("reads existing fonts and new catalog choices through the same stored preference", async () => {
     const { sqlite, environment } = createDatabaseEnvironment();
     sqlite.query("INSERT INTO users (id, username, password_hash, note_body_font) VALUES (?, ?, ?, ?)")
-      .run("usr_font_catalog", "font-catalog", "hash", "wenkai");
+      .run("usr_font_catalog", "font-catalog", "hash", "dmserif");
     sqlite.query("UPDATE memo_shares SET created_by = ? WHERE id = ?").run("usr_font_catalog", "share_source");
     const app = new Hono();
     registerPublicShareRoutes(app);
-    for (const id of ["wenkai-screen", ...FONT_IDS, "neo-zhi-song", "source-serif"]) {
+    for (const id of [...FONT_IDS, "source-serif"]) {
       sqlite.query("UPDATE users SET note_body_font = ? WHERE id = ?").run(id, "usr_font_catalog");
       const response = await app.request(`/api/public/shares/${sourceToken}`, {}, environment);
       expect(response.status).toBe(200);
@@ -188,7 +188,7 @@ describe("public memo shares", () => {
   test("publishes the author's built-in note font and ignores anything else", async () => {
     const { sqlite, environment } = createDatabaseEnvironment();
     sqlite.query("INSERT INTO users (id, username, password_hash, note_body_font) VALUES (?, ?, ?, ?)")
-      .run("usr_author", "author", "hash", "wenkai");
+      .run("usr_author", "author", "hash", "dmserif");
     sqlite.query("UPDATE memo_shares SET created_by = ? WHERE id = ?")
       .run("usr_author", "share_source");
     const app = new Hono();
@@ -196,7 +196,7 @@ describe("public memo shares", () => {
 
     const published = await app.request(`/api/public/shares/${sourceToken}`, {}, environment);
     expect(published.status).toBe(200);
-    expect((await published.json()).share.bodyFont).toBe("wenkai");
+    expect((await published.json()).share.bodyFont).toBe("dmserif");
 
     sqlite.query("UPDATE users SET note_body_font = ? WHERE id = ?").run("Comic Sans", "usr_author");
     const ignored = await app.request(`/api/public/shares/${sourceToken}`, {}, environment);
@@ -271,10 +271,10 @@ describe("public memo shares", () => {
     const response = await app.request("/api/v1/me/note-body-font", {
       method: "PUT",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ bodyFont: "source-han-serif" }),
+      body: JSON.stringify({ bodyFont: "source-serif" }),
     }, environment);
     expect(response.status).toBe(200);
-    expect(sqlite.query("SELECT note_body_font FROM users WHERE id = ?").get("usr_author").note_body_font).toBe("source-han-serif");
+    expect(sqlite.query("SELECT note_body_font FROM users WHERE id = ?").get("usr_author").note_body_font).toBe("source-serif");
 
     for (const id of FONT_IDS) {
       const response = await app.request("/api/v1/me/note-body-font", {

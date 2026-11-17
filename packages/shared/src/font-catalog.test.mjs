@@ -8,7 +8,7 @@ import { POSTER_FONTS } from "./poster-fonts";
 import { createPosterDocument, parsePosterDocument, serializePosterDocument } from "./poster";
 
 test("all catalog fonts are available to sharing, body settings and posters without duplicate poster families", () => {
-  expect(FONT_IDS).toHaveLength(24);
+  expect(FONT_IDS).toHaveLength(6);
   expect(POSTER_FONTS.map(font => font.family)).toEqual(FONT_IDS.map(id => FONT_CATALOG[id].posterFamily));
   expect(NOTE_IMAGE_REMOTE_FONTS).toBe(FONT_CATALOG);
   expect(new Set(POSTER_FONTS.map(font => font.family)).size).toBe(POSTER_FONTS.length);
@@ -20,7 +20,7 @@ test("all catalog fonts are available to sharing, body settings and posters with
     expect(POSTER_FONTS.filter(entry => entry.family === font.posterFamily)).toHaveLength(1);
     expect(findCatalogFont(font.posterFamily)).toBe(id);
     expect(findCatalogFont(font.family)).toBe(id);
-    const document = createPosterDocument("字体目录");
+    const document = createPosterDocument("Font catalog");
     const text = document.elements.find(element => element.type === "text");
     text.fontFamily = font.posterFamily;
     expect(parsePosterDocument(serializePosterDocument(document))).toEqual(document);
@@ -28,23 +28,15 @@ test("all catalog fonts are available to sharing, body settings and posters with
   expect(NoteBodyFontUpdateSchema.safeParse({ bodyFont: "unknown-font" }).success).toBe(false);
 });
 
-test("the note body menu groups every catalog font once, with reading Chinese before display faces and Latin last", () => {
-  const { chineseReading, chineseDisplay, latin } = NOTE_BODY_FONT_MENU_GROUPS;
-  expect([...chineseReading]).toEqual(["wenkai", "zhuque", "source-han-serif", "source-han-sans", "puhui", "maple-mono-cn"]);
-  expect([...chineseDisplay]).toEqual(["smiley", "heavy", "puhui-heavy", "youshe", "shuhei", "douyin", "mashan", "jiangcheng", "huangyou", "glow", "kuaile", "source-han-serif-heavy"]);
+test("the note body menu lists every catalog font once, all of them Latin", () => {
+  const { latin } = NOTE_BODY_FONT_MENU_GROUPS;
   expect([...latin]).toEqual(["inter", "spacegrotesk", "dmserif", "anton", "bebas", "jetbrains"]);
-  const grouped = [...chineseReading, ...chineseDisplay, ...latin];
-  expect(grouped).toHaveLength(FONT_IDS.length);
-  expect(new Set(grouped)).toEqual(new Set(FONT_IDS));
-  expect(FONT_IDS[0]).toBe("smiley");
+  expect(new Set(latin)).toEqual(new Set(FONT_IDS));
+  expect(FONT_IDS[0]).toBe("inter");
 });
 
-test("Maple Mono CN waits for selection while existing font previews stay available", () => {
-  expect(shouldLoadFontPreview("maple-mono-cn", false)).toBe(false);
-  expect(shouldLoadFontPreview("maple-mono-cn", true)).toBe(true);
-  for (const id of FONT_IDS.filter(id => id !== "maple-mono-cn")) {
-    expect(shouldLoadFontPreview(id, false)).toBe(true);
-  }
+test("every catalog font previews without waiting for selection", () => {
+  for (const id of FONT_IDS) expect(shouldLoadFontPreview(id, false)).toBe(true);
   expect(shouldLoadFontPreview(undefined, false)).toBe(true);
 });
 
@@ -58,10 +50,12 @@ test("poster downloads reuse pinned assets and retain their integrity and licens
     expect(resolveNoteImagePreferences({ fontStyle: id }).fontStyle).toBe(id);
     const font = FONT_CATALOG[id];
     if (!font.path.startsWith("gh/")) continue;
-    const name = font.path.split("/").at(-1);
-    const bytes = await readFile(new URL(`./font-assets/poster/${name}`, import.meta.url));
-    expect(bytes.byteLength).toBe(font.bytes);
-    expect(createHash("sha256").update(bytes).digest("hex")).toBe(font.sha256);
+    // Only Inter is bundled (as the offline sans); the others load from the pinned CDN copy.
+    if (id === "inter") {
+      const bytes = await readFile(new URL("./note-image-assets/inter/inter.woff2", import.meta.url));
+      expect(bytes.byteLength).toBe(font.bytes);
+      expect(createHash("sha256").update(bytes).digest("hex")).toBe(font.sha256);
+    }
     const urls = remoteFontUrls(remoteFontCssUrl(id));
     expect(urls).toHaveLength(2);
     expect(urls[1]).toStartWith("https://raw.githubusercontent.com/tianma-if/edgeever/");

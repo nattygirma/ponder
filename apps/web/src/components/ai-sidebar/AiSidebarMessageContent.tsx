@@ -1,4 +1,3 @@
-import { cjk } from "@streamdown/cjk";
 import { code } from "@streamdown/code";
 import { math } from "@streamdown/math";
 import { mermaid } from "@streamdown/mermaid";
@@ -8,7 +7,7 @@ import "katex/dist/katex.min.css";
 import { cn } from "@/lib/utils";
 import { normalizeSidebarMathDelimiters, rewriteSidebarNoteLinks, sidebarNoteLinkAllowedTags, sidebarNoteLinkComponents } from "./sidebar-note-links";
 
-const sidebarStreamdownPlugins = { cjk, code, mermaid, math };
+const sidebarStreamdownPlugins = { code, mermaid, math };
 
 export const AiSidebarMessageContent = memo(
   ({ className, children, isAnimating }: { children: string; className?: string; isAnimating?: boolean }) => (

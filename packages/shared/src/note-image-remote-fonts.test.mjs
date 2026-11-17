@@ -22,25 +22,24 @@ test('all downloadable fonts retain their choice and use a private family withou
   expect(assets.css).toContain(`--ee-paper:url("${paper}")`);
 });
 
-test('contains the entire five-font designer pack and keeps restricted fonts as original full files', () => {
-  expect([...NOTE_IMAGE_RECOMMENDED_FONT_IDS]).toEqual(['puhui', 'puhui-heavy', 'youshe', 'shuhei', 'smiley']);
-  for (const id of ['puhui', 'puhui-heavy', 'youshe', 'shuhei']) {
+test('recommends Latin fonts and loads every catalog font as one verified original file', () => {
+  expect([...NOTE_IMAGE_RECOMMENDED_FONT_IDS]).toEqual(['inter', 'dmserif', 'spacegrotesk']);
+  for (const id of Object.keys(NOTE_IMAGE_REMOTE_FONTS)) {
     const original = remoteOriginalFont(id);
-    expect(original.asset).toEndWith('.ttf');
+    expect(original.asset).toEndWith('.woff2');
     expect(original.range).toBe('U+0-10FFFF');
-    expect(NOTE_IMAGE_REMOTE_FONTS[id].bytes).toBeGreaterThan(1_000_000);
+    expect(NOTE_IMAGE_REMOTE_FONTS[id].bytes).toBeGreaterThan(10_000);
     expect(NOTE_IMAGE_REMOTE_FONTS[id].sha256).toMatch(/^[a-f0-9]{64}$/);
   }
-  expect(remoteOriginalFont('smiley')).toBeUndefined();
 });
 
 test('parses WOFF2 only, preserves Unicode coverage, and rejects files outside the pinned directory', () => {
-  const blocks = parseRemoteFontCss(css, 'smiley');
+  const blocks = parseRemoteFontCss(css, 'inter');
   expect(blocks).toHaveLength(2);
-  expect(blocks[0].family).toBe(NOTE_IMAGE_REMOTE_FONTS.smiley.family);
+  expect(blocks[0].family).toBe(NOTE_IMAGE_REMOTE_FONTS.inter.family);
   expect(blocks.filter(block => fontSubsetContains(block.range, new Set([0x4e2d])))).toHaveLength(1);
   expect(blocks[1].asset).toEndWith('/latin.woff2');
-  expect(() => parseRemoteFontCss('<html>Unavailable</html>', 'smiley')).toThrow('NOTE_IMAGE_FONT_UNAVAILABLE');
+  expect(() => parseRemoteFontCss('<html>Unavailable</html>', 'inter')).toThrow('NOTE_IMAGE_FONT_UNAVAILABLE');
 });
 
 const woff = () => {
@@ -101,11 +100,11 @@ test('replaces a corrupt cached template subset with verified bytes and reuses i
   const { readFileSync } = await import('node:fs');
   const { pinnedFontUrl } = await import('./font-resources');
   const { writeFontCache } = await import('./note-image-font-cache');
-  const file = readFileSync(new URL('./note-image-assets/misans/2dda088b.woff2', import.meta.url));
+  const file = readFileSync(new URL('./note-image-assets/geist/GeistMono.ttf', import.meta.url));
   const valid = Uint8Array.from(file).buffer;
   const corrupt = valid.slice(0);
   new Uint8Array(corrupt)[60] ^= 1;
-  const url = pinnedFontUrl('template/misans/2dda088b.woff2');
+  const url = pinnedFontUrl('template/geist/GeistMono.ttf');
   await writeFontCache(url, corrupt);
   await withNetwork(() => ({ data: valid }), async requests => {
     expect(await createRemoteFontResourceLoader()(url)).toEqual(valid);
@@ -137,19 +136,19 @@ const withFontBrowser = async (run) => {
 
 test('offline first use exports readable defaults, preserves the choice, and keeps previews truthful', async () => {
   const { readFileSync } = await import('node:fs');
-  const sans = Uint8Array.from(readFileSync(new URL('./font-assets/poster/notosans.woff2', import.meta.url))).buffer;
+  const sans = Uint8Array.from(readFileSync(new URL('./note-image-assets/inter/inter.woff2', import.meta.url))).buffer;
   const mono = Uint8Array.from(readFileSync(new URL('./note-image-assets/geist/GeistMono.ttf', import.meta.url))).buffer;
   const urls = { 'offline-sans.woff2': 'file:///offline-sans.woff2', 'geist/GeistMono.ttf': 'file:///offline-mono.ttf' };
   await withFontBrowser(async installed => {
     await withNetwork(url => url === urls['offline-sans.woff2'] ? { status: 0, data: sans } : url === urls['geist/GeistMono.ttf'] ? { status: 0, data: mono } : undefined, async requests => {
-      const result = await prepareNoteImageAssets({ theme: 'memo', fontStyle: 'youshe', text: '离线笔记 Offline', urls });
+      const result = await prepareNoteImageAssets({ theme: 'memo', fontStyle: 'anton', text: 'Offline notes', urls });
       expect(result.fontFallback).toBe(true);
       expect(result.fontCss).toContain('Ponder Offline Sans');
       expect(result.fontCss).toContain('data:font/woff2;base64,');
       expect(installed).toContain('Geist Mono Variable');
       expect(requests.every(url => url.startsWith('file:'))).toBe(true);
-      await expect(prepareNoteImageAssets({ theme: 'memo', fontStyle: 'youshe', text: '字体预览', urls, embed: false })).rejects.toThrow('NOTE_IMAGE_FONT_UNAVAILABLE');
-      expect(resolveNoteImagePreferences({ fontStyle: 'youshe' }).fontStyle).toBe('youshe');
+      await expect(prepareNoteImageAssets({ theme: 'memo', fontStyle: 'anton', text: 'Font preview', urls, embed: false })).rejects.toThrow('NOTE_IMAGE_FONT_UNAVAILABLE');
+      expect(resolveNoteImagePreferences({ fontStyle: 'anton' }).fontStyle).toBe('anton');
     });
   });
 });
@@ -174,17 +173,17 @@ test('render deadlines allow the shared download to complete and populate the ca
 
 test('a timed-out template exposes its original download and restores the original face on the next render', async () => {
   const { readFileSync } = await import('node:fs');
-  const anton = Uint8Array.from(readFileSync(new URL('./font-assets/poster/anton.woff2', import.meta.url))).buffer;
+  const inter = Uint8Array.from(readFileSync(new URL('./note-image-assets/inter/inter.woff2', import.meta.url))).buffer;
   await withFontBrowser(async () => {
     Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { onLine: true } });
     let finish;
     const pending = new Promise(resolve => { finish = resolve; });
     const BaseFace = globalThis.FontFace;
     globalThis.FontFace = class extends BaseFace {
-      async load() { if (this.family === 'Ponder Share Anton') await pending; return this; }
+      async load() { if (this.family === 'Ponder Share Inter') await pending; return this; }
     };
-    await withNetwork(url => url.endsWith('/anton.woff2') ? { data: anton } : undefined, async () => {
-      const options = { theme: 'memo', fontStyle: 'anton', text: 'Recover template', urls: {} };
+    await withNetwork(url => url.endsWith('/inter.woff2') ? { data: inter } : undefined, async () => {
+      const options = { theme: 'memo', fontStyle: 'inter', text: 'Recover template', urls: {} };
       const fallback = await prepareNoteImageAssets(options);
       expect(fallback.fontFallback).toBe(true);
       expect(fallback.fontsReady).toBeInstanceOf(Promise);
@@ -194,7 +193,7 @@ test('a timed-out template exposes its original download and restores the origin
       const restored = await prepareNoteImageAssets(options);
       expect(restored.fontFallback).toBe(false);
       expect(restored.fontsReady).toBeUndefined();
-      expect(restored.fontCss).toContain('font-family:"Ponder Share Anton"');
+      expect(restored.fontCss).toContain('font-family:"Ponder Share Inter"');
       expect(restored.css).not.toContain('sans-serif!important');
     });
   });

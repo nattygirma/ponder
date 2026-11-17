@@ -9,7 +9,6 @@ import { enUS } from "./i18n/en-US";
 import { ja } from "./i18n/ja";
 import { pl } from "./i18n/pl";
 import { ru } from "./i18n/ru";
-import { NOTE_IMAGE_FONT_SUBSETS } from "./note-image-font-manifest";
 
 describe("note image templates", () => {
   test("author signatures show only the name without a generated avatar in every template", () => {
@@ -23,19 +22,13 @@ describe("note image templates", () => {
     }
   });
 
-  test("each template references the font family registered by its bundled assets", () => {
+  test("each template references the font families of its bundled faces", () => {
     for (const theme of NOTE_IMAGE_THEME_OPTIONS) {
       const preset = NOTE_IMAGE_TEMPLATE_TYPOGRAPHY[theme];
       for (const role of ["body", "heading"]) {
         const familyStack = resolveNoteImageTypography(theme)[`${role}Family`];
-        for (const font of preset[role]) {
-          const subsets = NOTE_IMAGE_FONT_SUBSETS[font];
-          expect(subsets.length).toBeGreaterThan(0);
-          for (const { family } of subsets) {
-            expect(family).toBe(NOTE_IMAGE_BUNDLED_FONTS[font].family);
-            expect(familyStack).toContain(`"${family}"`);
-          }
-        }
+        expect(preset[role].length).toBeGreaterThan(0);
+        for (const font of preset[role]) expect(familyStack).toContain(`"${NOTE_IMAGE_BUNDLED_FONTS[font].family}"`);
       }
     }
   });
@@ -69,10 +62,10 @@ describe("note image templates", () => {
   });
 
   test("explicit fonts override both heading and body for every template", () => {
-    expect(resolveNoteImageTypography("book").bodyFamily).toContain("SourceHanSerifCN_SemiBold");
-    expect(resolveNoteImageTypography("handwritten").bodyFamily).toContain("Long Cang");
+    expect(resolveNoteImageTypography("book").bodyFamily).toContain("Georgia");
+    expect(resolveNoteImageTypography("memo").bodyFamily).toContain("Ponder Offline Sans");
     expect(resolveNoteImageTypography("code").bodyFamily).toContain("Geist Mono Variable");
-    for (const theme of NOTE_IMAGE_THEME_OPTIONS) for (const font of ["sans", "serif", "kai", "mono"]) {
+    for (const theme of NOTE_IMAGE_THEME_OPTIONS) for (const font of ["sans", "serif", "mono"]) {
       const typography = resolveNoteImageTypography(theme, font);
       expect(typography.bodyFamily).toBe(NOTE_IMAGE_FONT_FAMILIES[font]);
       expect(typography.headingFamily).toBe(NOTE_IMAGE_FONT_FAMILIES[font]);

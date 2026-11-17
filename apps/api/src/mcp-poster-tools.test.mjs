@@ -64,7 +64,7 @@ test("canvas/platform changes scale existing geometry and template replacement i
   const template = applyPosterEdits({ memoId: "memo", expectedRevision: 1, operations: [{ op: "apply_template", template: "bold" }] }, poster);
   expect(template.document).toMatchObject({ templateId: "bold", background: "#07130b", copy: { title: "Original", subtitle: "Subtitle" } });
   const caps = posterCapabilities();
-  expect(caps.fonts.some(font => font.family === "思源黑体")).toBe(true);
+  expect(caps.fonts.some(font => font.family === "Inter")).toBe(true);
   expect(caps.operations).toContain("duplicate");
 });
 

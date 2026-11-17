@@ -3,8 +3,6 @@ import { readFileSync } from "node:fs";
 
 const globals = readFileSync(new URL("./globals.css", import.meta.url), "utf8");
 
-const mobile = readFileSync(new URL("./mobile-markdown-editor.css", import.meta.url), "utf8");
-
 describe("Mermaid editor layout", () => {
   test("uses the note column and scrolls wide diagrams at their drawn size", () => {
     expect(globals).not.toContain("max-width: min(60vw, 52rem)");
@@ -19,13 +17,5 @@ describe("Mermaid editor layout", () => {
     );
     expect(globals).toContain('.ProseMirror .ponder-mermaid-svg text[font-weight="500"]');
     expect(globals).toContain("font-weight: 550;");
-  });
-
-  test("keeps the phone editor on the same readable diagram size", () => {
-    expect(mobile).toMatch(
-      /\.ponder-mobile-tiptap-content \.ponder-mermaid-svg svg\s*{[^}]*max-width: none;[^}]*max-height: none;/s,
-    );
-    expect(mobile).toContain("font-weight: 550;");
-    expect(mobile).not.toContain("max-height: 440px");
   });
 });

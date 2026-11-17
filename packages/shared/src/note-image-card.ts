@@ -7,7 +7,7 @@ export type NoteImageActiveTheme = (typeof NOTE_IMAGE_THEME_OPTIONS)[number];
 type LegacyNoteImageTheme = "gradient" | "paper" | "press" | "highlight" | "slate" | "aurora" | "sunset" | "midnight" | "editorial" | "terminal" | "film" | "mint" | "lavender";
 export type NoteImageTheme = NoteImageActiveTheme | LegacyNoteImageTheme;
 export type NoteImageBackground = NoteImageTheme | "warm" | "notepad" | "xuan" | "polaroid";
-export type NoteImageFontStyle = "auto" | "sans" | "serif" | "mono" | "kai" | RemoteNoteImageFont;
+export type NoteImageFontStyle = "auto" | "sans" | "serif" | "mono" | RemoteNoteImageFont;
 export type NoteImageFontSize = "sm" | "md" | "lg";
 export type NoteImageCardWidth = "compact" | "standard" | "wide";
 export const NOTE_IMAGE_EXPORT_WIDTH = 768;
@@ -102,17 +102,13 @@ export const NOTE_IMAGE_FONT_FAMILIES: Record<Exclude<NoteImageFontStyle, "auto"
   sans: '"Ponder Offline Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif',
   serif: 'Georgia, "Nimbus Roman No9 L", "Songti SC", "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN", "STSong", "AR PL New Sung", "SimSun", "Hiragino Mincho ProN", "Ponder Offline Sans", serif',
   mono: '"Geist Mono Variable", "JetBrains Mono", "SF Mono", "Fira Code", "Cascadia Code", Menlo, Monaco, Consolas, "Liberation Mono", monospace',
-  kai: '"LXGW WenKai", "霞鹜文楷", "Kaiti SC", "STKaiti", "KaiTi", "KaiTi_GB2312", "BiauKai", "楷体", "STFangsong", "FangSong", "Ponder Offline Sans", serif',
   ...CATALOG_FONT_STACKS,
 };
 
 /** Keep CSS families and asset selection together so defaults cannot silently fall back. */
 export const NOTE_IMAGE_BUNDLED_FONTS = {
-  puhui: { labelKey: "editor.imageShare.templateFonts.puhui", family: "Alibaba-PuHuiTi-Regular", fallback: "sans" },
-  misans: { labelKey: "editor.imageShare.templateFonts.misans", family: "MiSans", fallback: "sans" },
-  mincho: { labelKey: "editor.imageShare.templateFonts.mincho", family: "Huiwen_mingchao", fallback: "serif" },
-  song: { labelKey: "editor.imageShare.templateFonts.song", family: "SourceHanSerifCN_SemiBold", fallback: "serif" },
-  longcang: { labelKey: "editor.imageShare.templateFonts.longcang", family: "Long Cang", fallback: "kai" },
+  sans: { labelKey: "editor.imageShare.fontStyles.sans", family: "Ponder Offline Sans", fallback: "sans" },
+  serif: { labelKey: "editor.imageShare.fontStyles.serif", family: "Georgia", fallback: "serif" },
   geist: { labelKey: "editor.imageShare.templateFonts.geist", family: "Geist Mono Variable", fallback: "mono" },
 } as const;
 
@@ -124,14 +120,14 @@ type TemplateTypography = {
 };
 
 export const NOTE_IMAGE_TEMPLATE_TYPOGRAPHY = {
-  glass: { body: ["misans"], heading: ["mincho"], headingWeight: 400 },
-  quote: { body: ["mincho"], heading: ["mincho"], headingWeight: 700 },
-  book: { body: ["song"], heading: ["song"], headingWeight: 700 },
-  memo: { body: ["misans"], heading: ["misans"], headingWeight: 700 },
-  bento: { body: ["misans"], heading: ["song"], headingWeight: 600 },
-  "black-sun": { body: ["geist", "misans"], heading: ["geist", "misans"], headingWeight: 700 },
-  frame: { body: ["song"], heading: ["song"], headingWeight: 600 },
-  handwritten: { body: ["longcang"], heading: ["longcang"], headingWeight: 400 },
+  glass: { body: ["sans"], heading: ["serif"], headingWeight: 400 },
+  quote: { body: ["serif"], heading: ["serif"], headingWeight: 700 },
+  book: { body: ["serif"], heading: ["serif"], headingWeight: 700 },
+  memo: { body: ["sans"], heading: ["sans"], headingWeight: 700 },
+  bento: { body: ["sans"], heading: ["serif"], headingWeight: 600 },
+  "black-sun": { body: ["geist", "sans"], heading: ["geist", "sans"], headingWeight: 700 },
+  frame: { body: ["serif"], heading: ["serif"], headingWeight: 600 },
+  handwritten: { body: ["serif"], heading: ["serif"], headingWeight: 400 },
   code: { body: ["geist"], heading: ["geist"], headingWeight: 700 },
 } as const satisfies Record<NoteImageActiveTheme, TemplateTypography>;
 

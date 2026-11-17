@@ -41,7 +41,6 @@ export type ShareNoteImageSource = Omit<DownloadNoteImageOptions, "background" |
 
 const FONT_OPTIONS: Array<{ id: NoteImageFontStyle; labelKey: string }> = [
   { id: "auto", labelKey: "editor.imageShare.fontStyles.auto" },
-  { id: "kai", labelKey: "editor.imageShare.fontStyles.kai" },
   { id: "serif", labelKey: "editor.imageShare.fontStyles.serif" },
   { id: "sans", labelKey: "editor.imageShare.fontStyles.sans" },
   { id: "mono", labelKey: "editor.imageShare.fontStyles.mono" },

@@ -5,13 +5,13 @@ import { notePrintAppearanceCss, notePrintAppearanceFromProse } from "./note-pri
 
 describe("note print appearance", () => {
   test("print code follows a selected monospace face but keeps its own fallback for proportional prose", () => {
-    for (const choice of ["maple-mono-cn", "jetbrains", "wenkai", "system"]) {
+    for (const choice of ["jetbrains", "inter", "system"]) {
       const css = notePrintAppearanceCss(notePrintAppearanceFromProse(
         resolveNoteProse({}), "github-light", { choice, customFamily: "" },
       ));
-      if (choice === "maple-mono-cn" || choice === "jetbrains") {
+      if (choice === "jetbrains") {
         expect(css).toContain("--editor-code-font-family:");
-        expect(css).toContain(choice === "jetbrains" ? "Ponder Share JetBrains Mono" : "Ponder Share Maple Mono CN");
+        expect(css).toContain("Ponder Share JetBrains Mono");
       } else expect(css).not.toContain("--editor-code-font-family:");
     }
   });

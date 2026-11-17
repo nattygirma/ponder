@@ -57,7 +57,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { SETTINGS_ITEM_ICON_CLASSNAME, SETTINGS_ITEM_TITLE_CLASSNAME } from "./settings-ui";
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
@@ -100,30 +100,19 @@ import {
 import { AiFaceIcon } from "../AiFaceIcon";
 
 const CUSTOM_FONT_SUGGESTIONS = [
-  { label: "PingFang SC", family: "PingFang SC" },
-  { label: "Microsoft YaHei", family: "Microsoft YaHei" },
-  { label: "HarmonyOS Sans SC", family: "HarmonyOS Sans SC" },
-  { label: "Hiragino Sans GB", family: "Hiragino Sans GB" },
+  { label: "Helvetica Neue", family: "Helvetica Neue" },
+  { label: "Georgia", family: "Georgia" },
+  { label: "Avenir Next", family: "Avenir Next" },
+  { label: "Segoe UI", family: "Segoe UI" },
 ] as const;
 
 const LEGACY_NOTE_BODY_MENU_KEYS = {
-  "wenkai-screen": "wenkaiScreen",
-  "neo-zhi-song": "neoZhiSong",
   "source-serif": "sourceSerif",
 } as const;
 
 type LegacyNoteBodyMenuId = keyof typeof LEGACY_NOTE_BODY_MENU_KEYS;
 
 const isLegacyNoteBodyMenuId = (id: string): id is LegacyNoteBodyMenuId => Object.hasOwn(LEGACY_NOTE_BODY_MENU_KEYS, id);
-
-const noteBodyChineseMenuIds = (legacyChoice: LegacyNoteBodyMenuId | null) => [
-  ...NOTE_BODY_FONT_MENU_GROUPS.chineseReading.flatMap((id) =>
-    (id === "wenkai" && legacyChoice === "wenkai-screen") || (id === "source-han-serif" && legacyChoice === "neo-zhi-song")
-      ? [id, legacyChoice]
-      : [id],
-  ),
-  ...NOTE_BODY_FONT_MENU_GROUPS.chineseDisplay,
-];
 
 const noteBodyLatinMenuIds = (legacyChoice: LegacyNoteBodyMenuId | null) => [
   ...(legacyChoice === "source-serif" ? [legacyChoice] : []),
@@ -147,7 +136,7 @@ const FontChoiceFields = ({
   const loadState = includeCatalog ? editorFontLoadState : uiFontLoadState;
   const bodyStatus = useSyncExternalStore(loadState.subscribe, loadState.getSnapshot, loadState.getSnapshot);
   const catalogSelected = isRemoteNoteImageFont(preference.choice) || preference.choice in LEGACY_BODY_FONTS;
-  const selectedLabel = isRemoteNoteImageFont(preference.choice) ? t(FONT_CATALOG[preference.choice].labelKey) : t(`settings.editorBodyFonts.${preference.choice === "wenkai-screen" ? "wenkaiScreen" : preference.choice === "neo-zhi-song" ? "neoZhiSong" : "sourceSerif"}`);
+  const selectedLabel = isRemoteNoteImageFont(preference.choice) ? t(FONT_CATALOG[preference.choice].labelKey) : t("settings.editorBodyFonts.sourceSerif");
   const { status: selectedStatus, onPreviewStatus } = useFontPreviewStatus(`${preference.choice}:${fontRetry}`, bodyStatus === "idle" ? "loading" : bodyStatus);
   const legacyMenuChoice = isLegacyNoteBodyMenuId(preference.choice) ? preference.choice : null;
   const catalogFontItem = (id: RemoteNoteImageFont) => (
@@ -178,19 +167,14 @@ const FontChoiceFields = ({
           <SelectItem value="system">{t("settings.editorBodyFonts.system")}</SelectItem>
           {includeCatalog ? (
             <>
-              {noteBodyChineseMenuIds(legacyMenuChoice).map(noteBodyFontItem)}
-              <SelectSeparator />
               {noteBodyLatinMenuIds(legacyMenuChoice).map(noteBodyFontItem)}
             </>
           ) : (
             <>
-              {([
-                ["wenkai-screen", "wenkaiScreen"], ["source-han-serif", "sourceHanSerif"],
-                ["neo-zhi-song", "neoZhiSong"], ["source-han-sans", "sourceHanSans"], ["source-serif", "sourceSerif"],
-              ] as const).map(([id, key]) => <SelectItem key={id} value={id} textValue={t(`settings.editorBodyFonts.${key}`)}>
-                <FontLabel label={t(`settings.editorBodyFonts.${key}`)} fontId={id} enabled={fontOpen} visibleOnly />
-              </SelectItem>)}
-              {(["wenkai", "zhuque"] as const).map(catalogFontItem)}
+              {catalogFontItem("inter")}
+              <SelectItem value="source-serif" textValue={t("settings.editorBodyFonts.sourceSerif")}>
+                <FontLabel label={t("settings.editorBodyFonts.sourceSerif")} fontId="source-serif" enabled={fontOpen} visibleOnly />
+              </SelectItem>
             </>
           )}
           <SelectItem value="custom">{t("settings.editorBodyFonts.custom")}</SelectItem>
