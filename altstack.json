@@ -3,7 +3,7 @@
   "slug": "ponder",
   "name": "Ponder",
   "icon": "appkeep/icon.svg",
-  "version": "2.24.0",
+  "version": "2.24.1",
   "tagline": "Notes, notebooks and a web clipper, with AI and MCP",
   "description": "Self-hosted knowledge base: nested notebooks, rich text and Markdown, tables, diagrams, attachments, full-text search, sharing and an MCP server. Based on EdgeEver (github.com/tianma-if/edgeever). Free software under the AGPL-3.0: the complete source is at github.com/nattygirma/ponder.",
   "category": "productivity",
@@ -32,9 +32,19 @@
   ],
   "screenshots": [
     {
-      "src": "appkeep/store/tour.webm",
-      "poster": "appkeep/store/tour-poster.jpg",
-      "caption": "Make a page, add a heading, to-dos and a table with /, then switch a database to a board"
+      "src": "appkeep/store/pages.mp4",
+      "poster": "appkeep/store/pages.jpg",
+      "caption": "Pages with headings, to-dos, callouts and tables, nested as deep as you like"
+    },
+    {
+      "src": "appkeep/store/databases.mp4",
+      "poster": "appkeep/store/databases.jpg",
+      "caption": "One database as a table, a board or a calendar"
+    },
+    {
+      "src": "appkeep/store/ai-notes.mp4",
+      "poster": "appkeep/store/ai-notes.jpg",
+      "caption": "Ask AI about the page you're on: it answers from your notes"
     },
     {
       "src": "appkeep/store/page.jpg",
@@ -65,32 +75,38 @@
     {
       "title": "Pages that hold everything",
       "body": "Write with headings, to-do lists, callouts, images, columns and tables. Nest pages inside pages and keep each project in one place.",
-      "media": "appkeep/store/page.jpg"
+      "media": "appkeep/store/pages.mp4",
+      "poster": "appkeep/store/pages.jpg"
     },
     {
       "title": "Databases and boards",
       "body": "Track projects, reading lists or anything else with status, tags, dates and numbers. View the same data as a table, a board or a calendar.",
-      "media": "appkeep/store/board.jpg"
+      "media": "appkeep/store/databases.mp4",
+      "poster": "appkeep/store/databases.jpg"
     },
     {
       "title": "Type / for any block",
       "body": "Press / and pick what you need: a heading, a to-do list, a table, a chart or a full database. No toolbars to hunt through.",
-      "media": "appkeep/store/tour.webm",
-      "poster": "appkeep/store/tour-poster.jpg"
+      "media": "appkeep/store/slash.mp4",
+      "poster": "appkeep/store/slash.jpg"
     },
     {
       "title": "AI that reads your notes",
       "body": "Ask about the page you're on to get a summary, the decisions or the action items. It works without an API key of your own, paid from your AppKeep balance.",
-      "media": "appkeep/store/ai-chat.jpg"
+      "media": "appkeep/store/ai-notes.mp4",
+      "poster": "appkeep/store/ai-notes.jpg"
     },
     {
       "title": "Easy move from Notion",
       "body": "Export your Notion workspace as Markdown & CSV and import the zip. Your pages, nesting and databases come across.",
-      "media": "appkeep/store/home.jpg"
+      "media": "appkeep/store/notion-import.mp4",
+      "poster": "appkeep/store/notion-import.jpg"
     },
     {
       "title": "Web clipper and AI agents",
-      "body": "Save articles from the web with the browser clipper, and let AI tools like Claude read and update your notes through Ponder's built-in MCP server."
+      "body": "Save articles from the web with the browser clipper, and let AI tools like Claude read and update your notes through Ponder's built-in MCP server.",
+      "media": "appkeep/store/ai-agents.mp4",
+      "poster": "appkeep/store/ai-agents.jpg"
     }
   ],
   "entry": "appkeep/dist/app.js",
